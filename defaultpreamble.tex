@@ -1,0 +1,126 @@
+\documentclass{article}
+
+\usepackage{amsmath,amsthm,amssymb,amsfonts}
+\usepackage{color}
+\usepackage{tikz}
+\usepackage[american,cuteinductors,smartlabels, RPvoltages,american currents]{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}% USED TO GET RID OF WARNING MIGHT CHANGE LATER IF CAUSING ISSUES
+% \pgfplotsset{compat=newest}
+\usepgfplotslibrary{groupplots,dateplot}
+\usepgfplotslibrary{fillbetween} 
+\usepgfplotslibrary{colorbrewer}
+
+
+\tikzset{
+    ultra thin/.style= {line width=0.1pt},
+    very thin/.style=  {line width=0.2pt},
+    thin/.style=       {line width=0.4pt},% thin is the default
+    semithick/.style=  {line width=0.6pt},
+    thick/.style=      {line width=0.8pt},
+    very thick/.style= {line width=1.2pt},
+    ultra thick/.style={line width=1.6pt}
+}
+
+
+\tikzset{flipflop qrff-cus/.style={flipflop,
+flipflop def={t6=Q, nd=0, c3=1, n3=0, t3={\tiny\texttt{}}},
+}}
+
+\tikzset{flipflop poisson/.style={flipflop,
+flipflop def={t4=out},
+}}
+
+\tikzset{flipflop Dnot/.style={flipflop,
+flipflop def={t1=D, t6=Q, t4={\ctikztextnot{Q}},
+tu=rst, nu=1, c2=1, t2={\texttt{CLK}}},
+}}
+
+\tikzset{mux 4by2 wl/.style={muxdemux,
+	muxdemux def={Lh=6, NL=6, Rh=3, NB=2, w=3, NT=1},
+	draw only left pins={2-5},
+	muxdemux label={B1=$A_1$, B2=$A_0$, R1=OUT,
+	L2=$D_{00}$, L3=$D_{01}$, L4=$D_{10}$, L5=$D_{11}$,
+	T1=\rotatebox{90}{\texttt{Enable}}},
+	circuitikz/muxdemux/inner label ysep=4pt}}
+
+
+\tikzset{mux 2by1/.style={muxdemux,
+	muxdemux def={Lh=6, NL=6, Rh=3, NB=1, w=3, NT=0},
+	draw only left pins={2,4},
+	muxdemux label={B1=$A_1$, R1=OUT,
+	L2=DIRECT, L4=GATED},
+	circuitikz/muxdemux/inner label ysep=4pt}}
+
+\ctikzset{quadpoles/thickness=1.25, amp symbol font={\tiny}}
+\ctikzset{resistors/scale=1.0, % smaller R
+capacitors/scale=0.5, % even smaller C
+diodes/scale=1.65, % small diodes
+transistors/scale=0.75} %
+\ctikzset{bipoles/thickness=1.0}
+\ctikzset{tripoles/thickness=1.5}
+\ctikzset{bipoles/width/.initial=.075,current arrow scale=25 } % this inexplicably reduces the MOSFET (and other?) arrow sizes
+\ctikzset{bipoles/capacitor/width=0.2}
+\ctikzset{bipoles/crossing/size=0.5}
+\ctikzset{tripoles/mos style/arrows}
+
+\ctikzset{transistors/arrow pos=end}
+\ctikzset{logic ports=ieee,
+logic ports/fill=white,
+logic ports/scale=1,}
+\ctikzset{multipoles/external pins thickness = 1.5}
+\ctikzset{blocks/thickness = 2.5}
+\ctikzset{monopoles/vcc/arrow={Latex[color3,width=2.5pt,length=3pt]}}
+
+
+\usetikzlibrary{fit}
+% maybe a better way to do crossings
+% https://tex.stackexchange.com/questions/522469/multiple-intersections-problem
+\tikzset{cross/.style={cross out, draw=black, minimum size=2*(#1-\pgflinewidth), inner sep=0pt, outer sep=0pt,scale=10},
+%default radius will be 1pt. 
+cross/.default={1pt}}
+\usetikzlibrary{intersections}
+\usetikzlibrary{shapes.misc}
+\usetikzlibrary{decorations.markings}
+\usetikzlibrary{shapes.geometric}
+
+
+\usetikzlibrary{babel}%circuitkz does not play nice with other languages
+\usetikzlibrary{calc, arrows, arrows.meta, patterns,shapes.arrows, positioning, plotmarks, matrix}
+
+
+\tikzstyle{paleredquench}=[blur shadow={shadow blur steps=7},
+rounded corners=1pt,fill=white,shade,top color=color3!30,
+bottom color=color3!15,shading angle=0, thin,dashed]
+\tikzstyle{palegreendish}=[blur shadow={shadow blur steps=7},
+rounded corners=1pt,fill=white,shade,top color=color2!30,
+bottom color=color2!15,shading angle=0, thin,dashed]
+
+\tikzstyle{palered}=[blur shadow={shadow blur steps=7},
+rounded corners=1pt,fill=white,shade,top color=color3!30,
+bottom color=color3!15,shading angle=0, thin]
+\tikzstyle{palegreen}=[blur shadow={shadow blur steps=7},
+rounded corners=1pt,fill=white,shade,top color=color2!30,
+bottom color=color2!15,shading angle=0, thin]
+
+\tikzstyle{paleblueish}=[blur shadow={shadow blur steps=7},
+rounded corners=1pt,fill=white,fill=white, thin]
+
+\tikzstyle{paledeepblue}=[blur shadow={shadow blur steps=7},
+rounded corners=1pt,fill=white,fill=white, thin,dashed]
+
+
+\definecolor{color0}{rgb}{0.12156862745098,0.466666666666667,0.705882352941177}
+\definecolor{color1}{rgb}{1,0.498039215686275,0.0549019607843137}
+\definecolor{color2}{rgb}{0.172549019607843,0.627450980392157,0.172549019607843}
+\definecolor{color3}{rgb}{0.83921568627451,0.152941176470588,0.156862745098039}
+\definecolor{color4}{rgb}{0.580392156862745,0.403921568627451,0.741176470588235}
+\definecolor{color5}{rgb}{0.549019607843137,0.337254901960784,0.294117647058824}
+\definecolor{color6}{rgb}{0.890196078431372,0.466666666666667,0.76078431372549}
+\definecolor{color7}{RGB}{188,189,34}
+\definecolor{color8}{RGB}{127,127,127}
+\definecolor{color9}{RGB}{23,190,207}
+\definecolor{color10}{RGB}{214,39,40}
+\definecolor{deepblue}{rgb}{0.0, 0.0, 1.0}
+\definecolor{blush}{rgb}{0.87, 0.36, 0.51}
+\definecolor{babyblueeyes}{rgb}{0.63, 0.79, 0.95}
